@@ -1,0 +1,1278 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>سينماي | Cinemai</title>
+
+    <!-- إعدادات PWA والأجهزة الذكية -->
+    <meta name="theme-color" content="#0b0d14">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="سينماي">
+    <meta name="mobile-web-app-capable" content="yes">
+
+    <!-- وسم إثبات ملكية الموقع في Google Search Console (علامة HTML) -->
+    <meta name="google-site-verification" content="272bbb2dee1be7e5" />
+
+    <!-- Favicon شعار الفشار السينمائي (SVG + مرجع صورة الشعار) -->
+    <link rel="apple-touch-icon" href="1000012871.jpg">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%230b0d14'/%3E%3Cg transform='translate(20,16)'%3E%3Ccircle cx='28' cy='30' r='13' fill='%23fde68a'/%3E%3Ccircle cx='44' cy='22' r='15' fill='%23fef3c7'/%3E%3Ccircle cx='60' cy='28' r='14' fill='%23fcd34d'/%3E%3Ccircle cx='20' cy='40' r='10' fill='%23fcd34d'/%3E%3Ccircle cx='68' cy='40' r='10' fill='%23fde68a'/%3E%3Cpath d='M16 40 H72 L64 92 H24 Z' fill='%23e50914'/%3E%3Cpath d='M28 40 H36 L34 92 H29 Z' fill='%23fef3c7'/%3E%3Cpath d='M52 40 H60 L57 92 H52 Z' fill='%23fef3c7'/%3E%3Cpath d='M40 56 L56 66 L40 76 Z' fill='%23ffffff'/%3E%3C/g%3E%3C/svg%3E">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Cairo -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        cairo: ['Cairo', 'sans-serif'],
+                    },
+                    colors: {
+                        cinema: {
+                            bg: '#0b0d14',
+                            surface: '#121622',
+                            card: '#191e2e',
+                            hover: '#22293e',
+                            red: '#e50914',
+                            redHover: '#b80710',
+                            gold: '#f5c518',
+                            cream: '#fef3c7',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        * {
+            font-family: 'Cairo', sans-serif;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: #0b0d14;
+            background-image: radial-gradient(circle at 50% 0%, rgba(229, 9, 20, 0.12) 0%, rgba(11, 13, 20, 0) 45%);
+            color: #f4f4f5;
+            overflow-x: hidden;
+        }
+
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        .media-card {
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+        }
+        .media-card:hover, .media-card:focus-visible {
+            transform: translateY(-6px) scale(1.03);
+            box-shadow: 0 20px 36px -10px rgba(0, 0, 0, 0.85), 0 0 0 3px #e50914;
+            outline: none;
+        }
+
+        @keyframes modalFade {
+            from { opacity: 0; transform: scale(0.95) translateY(10px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .animate-modal {
+            animation: modalFade 0.22s ease-out forwards;
+        }
+
+        /* دعم ممتاز لريموت التلفاز الذكي (Smart TV) */
+        button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+            outline: 3px solid #e50914;
+            outline-offset: 2px;
+        }
+
+        .popcorn-glow {
+            filter: drop-shadow(0 0 10px rgba(229, 9, 20, 0.45));
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- ==================== شريط التنقل العلوي ==================== -->
+    <header class="sticky top-0 z-40 bg-cinema-bg/92 backdrop-blur-lg border-b border-white/10">
+        <div class="max-w-[1440px] mx-auto px-4 sm:px-6 h-16 sm:h-20 flex items-center justify-between gap-2 sm:gap-4">
+
+            <!-- الشعار الجديد (شعار الفشار - 5 ضغطات متتالية تفتح وضع المالك) -->
+            <button type="button" id="logoBtn" class="flex items-center gap-2.5 shrink-0 select-none cursor-pointer bg-transparent border-0 p-1 rounded-xl">
+                <span class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-cinema-surface border border-white/10 flex items-center justify-center shadow-lg popcorn-glow">
+                    <svg class="w-8 h-8 sm:w-9 sm:h-9" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                        <!-- حبات الفشار الذهبية -->
+                        <circle cx="32" cy="27" r="11" fill="#fde68a"/>
+                        <circle cx="50" cy="20" r="13" fill="#fef3c7"/>
+                        <circle cx="68" cy="26" r="11" fill="#fcd34d"/>
+                        <circle cx="24" cy="36" r="9" fill="#fcd34d"/>
+                        <circle cx="76" cy="36" r="9" fill="#fde68a"/>
+                        <circle cx="42" cy="30" r="7" fill="#fffbeb" opacity="0.9"/>
+                        <!-- علبة الفشار المخططة -->
+                        <path d="M20 38 H80 L71 88 H29 Z" fill="#e50914"/>
+                        <path d="M33 38 H42 L39 88 H34 Z" fill="#fef3c7"/>
+                        <path d="M58 38 H67 L63 88 H58 Z" fill="#fef3c7"/>
+                        <!-- زر التشغيل المضيء -->
+                        <rect x="34" y="49" width="32" height="28" rx="9" fill="#0b0d14" fill-opacity="0.72"/>
+                        <path d="M45 56 L61 63 L45 70 Z" fill="#ffffff"/>
+                    </svg>
+                </span>
+                <div class="text-right leading-tight">
+                    <span class="block text-xl sm:text-2xl font-black text-white tracking-tight">سينما<span class="text-cinema-red">ي</span></span>
+                    <span class="hidden sm:block text-[10px] font-bold text-cinema-gold/90 tracking-widest">CINEMAI TV</span>
+                </div>
+            </button>
+
+            <!-- روابط الأقسام (ديسكتوب / تلفاز) -->
+            <nav class="hidden md:flex items-center gap-1.5" id="desktopNav">
+                <button type="button" data-cat="all" class="cat-btn px-4 py-2 rounded-xl text-sm font-bold bg-cinema-red text-white transition-colors">الكل</button>
+                <button type="button" data-cat="movie" class="cat-btn px-4 py-2 rounded-xl text-sm font-semibold text-gray-300 hover:bg-white/10 hover:text-white transition-colors">أفلام</button>
+                <button type="button" data-cat="series" class="cat-btn px-4 py-2 rounded-xl text-sm font-semibold text-gray-300 hover:bg-white/10 hover:text-white transition-colors">مسلسلات</button>
+                <button type="button" data-cat="cartoon" class="cat-btn px-4 py-2 rounded-xl text-sm font-semibold text-gray-300 hover:bg-white/10 hover:text-white transition-colors">كرتون</button>
+            </nav>
+
+            <!-- البحث وزر تحميل التطبيق -->
+            <div class="flex items-center gap-2 sm:gap-3 flex-1 justify-end max-w-md">
+                <div class="relative flex-1 max-w-[160px] sm:max-w-[260px]">
+                    <i class="fa-solid fa-magnifying-glass absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 text-xs sm:text-sm pointer-events-none"></i>
+                    <input id="searchInput" type="search" placeholder="ابحث..."
+                        class="w-full bg-cinema-card border border-white/10 focus:border-cinema-red rounded-full py-2 pr-8 sm:pr-9 pl-7 text-xs sm:text-sm text-white placeholder-gray-400 outline-none">
+                    <button type="button" id="clearSearchBtn" class="hidden absolute left-2 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white p-1">
+                        <i class="fa-solid fa-xmark text-xs"></i>
+                    </button>
+                </div>
+
+                <!-- زر تحميل التطبيق (مرئي لجميع المستخدمين) -->
+                <button type="button" id="openDownloadBtn" class="shrink-0 flex items-center gap-1.5 bg-gradient-to-l from-cinema-red to-rose-700 hover:from-cinema-redHover hover:to-rose-800 text-white font-extrabold text-xs sm:text-sm px-3 sm:px-4 py-2 rounded-xl shadow-lg shadow-cinema-red/25 transition-all">
+                    <i class="fa-solid fa-download"></i>
+                    <span class="hidden sm:inline">تحميل التطبيق</span>
+                    <span class="sm:hidden">تحميل</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- روابط الأقسام (جوال) -->
+        <div class="md:hidden flex items-center gap-2 overflow-x-auto no-scrollbar px-4 pb-3" id="mobileNav">
+            <button type="button" data-cat="all" class="cat-btn shrink-0 px-4 py-1.5 rounded-full text-xs font-bold bg-cinema-red text-white">الكل</button>
+            <button type="button" data-cat="movie" class="cat-btn shrink-0 px-4 py-1.5 rounded-full text-xs font-semibold bg-cinema-card text-gray-300">أفلام</button>
+            <button type="button" data-cat="series" class="cat-btn shrink-0 px-4 py-1.5 rounded-full text-xs font-semibold bg-cinema-card text-gray-300">مسلسلات</button>
+            <button type="button" data-cat="cartoon" class="cat-btn shrink-0 px-4 py-1.5 rounded-full text-xs font-semibold bg-cinema-card text-gray-300">كرتون</button>
+        </div>
+
+        <!-- شريط وضع المالك (يظهر فقط بعد إدخال الرمز 2323) -->
+        <div id="ownerBar" class="hidden bg-amber-950/95 border-t border-amber-500/40">
+            <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2 text-xs sm:text-sm font-extrabold text-amber-300">
+                    <i class="fa-solid fa-shield-halved"></i>
+                    <span>وضع المالك (الإدارة الكاملة)</span>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" id="addWorkBtn" class="flex items-center gap-1.5 bg-cinema-red hover:bg-cinema-redHover text-white font-bold text-xs px-3.5 py-2 rounded-xl shadow">
+                        <i class="fa-solid fa-plus"></i><span>إضافة عمل</span>
+                    </button>
+                    <button type="button" id="manageLinksBtn" class="flex items-center gap-1.5 bg-amber-500/20 hover:bg-amber-500 text-amber-200 hover:text-black font-bold text-xs px-3 py-2 rounded-xl border border-amber-400/30">
+                        <i class="fa-solid fa-link"></i><span>روابط التحميل</span>
+                    </button>
+                    <button type="button" id="exportBtn" class="flex items-center gap-1.5 bg-white/10 hover:bg-white/20 text-white font-bold text-xs px-3 py-2 rounded-xl border border-white/10">
+                        <i class="fa-solid fa-file-export"></i><span>تصدير JSON</span>
+                    </button>
+                    <label class="flex items-center gap-1.5 bg-white/10 hover:bg-white/20 text-white font-bold text-xs px-3 py-2 rounded-xl border border-white/10 cursor-pointer">
+                        <i class="fa-solid fa-file-import"></i><span>استيراد JSON</span>
+                        <input id="importInput" type="file" accept=".json,application/json" class="hidden">
+                    </label>
+                    <button type="button" id="changePinBtn" class="flex items-center gap-1.5 bg-white/10 hover:bg-white/20 text-amber-200 font-bold text-xs px-3 py-2 rounded-xl border border-white/10">
+                        <i class="fa-solid fa-key"></i><span>تغيير الرمز</span>
+                    </button>
+                    <button type="button" id="exitOwnerBtn" class="flex items-center gap-1.5 bg-black/60 hover:bg-red-700 text-gray-200 hover:text-white font-bold text-xs px-3 py-2 rounded-xl border border-white/10">
+                        <i class="fa-solid fa-right-from-bracket"></i><span>خروج</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== المحتوى الرئيسي ==================== -->
+    <main class="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+        <!-- شريط التصفية والعدد -->
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+            <h1 id="sectionHeading" class="text-lg sm:text-2xl font-black text-white flex items-center gap-2.5">
+                <span class="w-1.5 h-6 bg-cinema-red rounded-full"></span>
+                <span>جميع الأعمال</span>
+            </h1>
+            <div class="flex items-center gap-2.5">
+                <select id="genreFilter" class="bg-cinema-card border border-white/10 rounded-xl px-3 py-2 text-xs sm:text-sm text-white outline-none focus:border-cinema-red">
+                    <option value="all">كل التصنيفات</option>
+                </select>
+                <span id="countBadge" class="text-xs font-bold text-gray-300 bg-cinema-card border border-white/10 px-3 py-2 rounded-xl">0 عمل</span>
+            </div>
+        </div>
+
+        <!-- شبكة الأعمال -->
+        <div id="mediaGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4 sm:gap-5"></div>
+
+        <!-- حالة المكتبة الفارغة / رسالة الترحيب -->
+        <div id="emptyState" class="hidden text-center py-20 px-6 bg-cinema-surface/80 border border-white/10 rounded-3xl shadow-2xl">
+            <div class="w-20 h-20 mx-auto mb-5 rounded-3xl bg-cinema-card border border-white/10 flex items-center justify-center popcorn-glow">
+                <svg class="w-14 h-14" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <circle cx="32" cy="27" r="11" fill="#fde68a"/>
+                    <circle cx="50" cy="20" r="13" fill="#fef3c7"/>
+                    <circle cx="68" cy="26" r="11" fill="#fcd34d"/>
+                    <path d="M20 38 H80 L71 88 H29 Z" fill="#e50914"/>
+                    <path d="M33 38 H42 L39 88 H34 Z" fill="#fef3c7"/>
+                    <path d="M58 38 H67 L63 88 H58 Z" fill="#fef3c7"/>
+                    <path d="M44 55 L60 63 L44 71 Z" fill="#ffffff"/>
+                </svg>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-black text-white mb-2">أهلاً بك في سينماي</h2>
+            <p id="emptySubtext" class="text-xs sm:text-sm text-gray-400 max-w-md mx-auto leading-relaxed">
+                المكتبة فارغة حالياً. عد قريباً لمشاهدة أحدث الأفلام والمسلسلات والكرتون بجودة عالية.
+            </p>
+            <button type="button" id="emptyAddBtn" class="hidden mt-6 bg-cinema-red hover:bg-cinema-redHover text-white font-extrabold text-sm px-6 py-3 rounded-xl shadow-lg shadow-cinema-red/25">
+                <i class="fa-solid fa-plus ml-1.5"></i>إضافة أول عمل الآن
+            </button>
+        </div>
+    </main>
+
+    <!-- ==================== التذييل (Footer) ==================== -->
+    <footer class="border-t border-white/10 bg-cinema-surface/80 py-6 mt-auto">
+        <div class="max-w-[1440px] mx-auto px-4 sm:px-6 flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm text-gray-400">
+            <div class="flex items-center gap-2.5">
+                <span class="w-7 h-7 rounded-lg bg-cinema-card border border-white/10 flex items-center justify-center">
+                    <svg class="w-5 h-5" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="34" cy="28" r="11" fill="#fde68a"/>
+                        <circle cx="50" cy="21" r="12" fill="#fef3c7"/>
+                        <circle cx="66" cy="28" r="11" fill="#fcd34d"/>
+                        <path d="M22 39 H78 L70 86 H30 Z" fill="#e50914"/>
+                        <path d="M44 55 L58 62 L44 69 Z" fill="#ffffff"/>
+                    </svg>
+                </span>
+                <span class="font-bold text-white">سينماي</span> — منصة المشاهدة الخاصة للتلفاز والجوال
+            </div>
+            <!-- أيقونة القفل الصغيرة للوصول المباشر لوضع المالك -->
+            <button type="button" id="footerLockBtn" title="دخول المالك" class="text-gray-600 hover:text-gray-300 transition-colors p-2.5 rounded-lg">
+                <i class="fa-solid fa-lock text-sm"></i>
+            </button>
+        </div>
+    </footer>
+
+    <!-- ==================== نافذة «تحميل التطبيق» المتطورة ==================== -->
+    <div id="downloadModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-md p-4 overflow-y-auto">
+        <div class="bg-cinema-surface border border-white/15 rounded-3xl w-full max-w-lg shadow-2xl animate-modal overflow-hidden">
+            <div class="px-6 py-5 border-b border-white/10 flex items-center justify-between bg-cinema-card">
+                <div class="flex items-center gap-3">
+                    <span class="w-11 h-11 rounded-2xl bg-cinema-bg border border-white/10 flex items-center justify-center popcorn-glow">
+                        <svg class="w-8 h-8" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <circle cx="32" cy="27" r="11" fill="#fde68a"/>
+                            <circle cx="50" cy="20" r="13" fill="#fef3c7"/>
+                            <circle cx="68" cy="26" r="11" fill="#fcd34d"/>
+                            <path d="M20 38 H80 L71 88 H29 Z" fill="#e50914"/>
+                            <path d="M33 38 H42 L39 88 H34 Z" fill="#fef3c7"/>
+                            <path d="M58 38 H67 L63 88 H58 Z" fill="#fef3c7"/>
+                            <path d="M44 55 L60 63 L44 71 Z" fill="#ffffff"/>
+                        </svg>
+                    </span>
+                    <div>
+                        <h2 class="text-base sm:text-lg font-black text-white">تحميل تطبيق سينماي</h2>
+                        <p class="text-[11px] text-gray-400">اختر جهازك للتثبيت المباشر</p>
+                    </div>
+                </div>
+                <button type="button" data-close="downloadModal" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-cinema-red text-white flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="p-5 sm:p-6 space-y-3.5">
+                <!-- خيار 1: الأندرويد -->
+                <a id="androidDownloadLink" href="#" target="_blank" rel="noopener noreferrer"
+                    class="flex items-center justify-between gap-4 p-4 rounded-2xl bg-cinema-card hover:bg-cinema-hover border border-white/10 hover:border-emerald-500/60 transition-all group">
+                    <div class="flex items-center gap-3.5">
+                        <span class="w-12 h-12 rounded-2xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center text-2xl">
+                            <i class="fa-brands fa-android"></i>
+                        </span>
+                        <div>
+                            <div class="text-sm font-extrabold text-white">تحميل للأندرويد (APK)</div>
+                            <div id="androidLinkStatus" class="text-[11px] text-gray-400">جاهز لهواتف Android</div>
+                        </div>
+                    </div>
+                    <span class="w-9 h-9 rounded-xl bg-white/10 group-hover:bg-emerald-500 text-white flex items-center justify-center transition-colors">
+                        <i class="fa-solid fa-download text-sm"></i>
+                    </span>
+                </a>
+
+                <!-- خيار 2: التلفاز الذكي Android TV -->
+                <a id="tvDownloadLink" href="#" target="_blank" rel="noopener noreferrer"
+                    class="flex items-center justify-between gap-4 p-4 rounded-2xl bg-cinema-card hover:bg-cinema-hover border border-white/10 hover:border-cinema-red/70 transition-all group">
+                    <div class="flex items-center gap-3.5">
+                        <span class="w-12 h-12 rounded-2xl bg-cinema-red/15 text-cinema-red flex items-center justify-center text-xl">
+                            <i class="fa-solid fa-tv"></i>
+                        </span>
+                        <div>
+                            <div class="text-sm font-extrabold text-white">تحميل للتلفاز الذكي (Android TV)</div>
+                            <div id="tvLinkStatus" class="text-[11px] text-gray-400">مخصص للشاشات والريموت</div>
+                        </div>
+                    </div>
+                    <span class="w-9 h-9 rounded-xl bg-white/10 group-hover:bg-cinema-red text-white flex items-center justify-center transition-colors">
+                        <i class="fa-solid fa-download text-sm"></i>
+                    </span>
+                </a>
+
+                <!-- خيار 3: الآيفون iOS / Safari -->
+                <div class="p-4 rounded-2xl bg-cinema-card border border-white/10">
+                    <div class="flex items-center justify-between gap-3.5 mb-2.5">
+                        <div class="flex items-center gap-3.5">
+                            <span class="w-12 h-12 rounded-2xl bg-sky-500/15 text-sky-400 flex items-center justify-center text-2xl shrink-0">
+                                <i class="fa-brands fa-apple"></i>
+                            </span>
+                            <div>
+                                <div class="text-sm font-extrabold text-white">تثبيت للآيفون (iOS / Safari)</div>
+                                <div id="iosLinkStatus" class="text-[11px] text-gray-400">يعمل بملء الشاشة بدون متصفح</div>
+                            </div>
+                        </div>
+                        <a id="iosDownloadLink" href="#" target="_blank" rel="noopener noreferrer"
+                            class="hidden shrink-0 px-3 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500 text-sky-300 hover:text-white text-xs font-extrabold transition-colors">
+                            <i class="fa-solid fa-arrow-up-right-from-square ml-1"></i><span>فتح</span>
+                        </a>
+                    </div>
+                    <ol class="text-xs text-gray-300 space-y-1.5 pr-4 list-decimal leading-relaxed">
+                        <li>افتح رابط التطبيق في متصفح <strong class="text-white">Safari</strong>.</li>
+                        <li>اضغط على أيقونة <strong class="text-sky-300">المشاركة</strong> <i class="fa-solid fa-arrow-up-from-bracket text-sky-300 mx-0.5"></i> في الأسفل.</li>
+                        <li>اختر <strong class="text-white">إضافة إلى الصفحة الرئيسية (Add to Home Screen)</strong>.</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== نافذة تعديل روابط التحميل (وضع المالك) ==================== -->
+    <div id="linksModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-sm p-4">
+        <div class="bg-cinema-surface border border-white/15 rounded-2xl w-full max-w-md shadow-2xl animate-modal overflow-hidden">
+            <div class="px-5 py-4 border-b border-white/10 flex items-center justify-between bg-cinema-card">
+                <h2 class="text-base font-extrabold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-link text-amber-400"></i>
+                    <span>إدارة روابط تحميل التطبيق</span>
+                </h2>
+                <button type="button" data-close="linksModal" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-cinema-red text-white flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <form id="linksForm" class="p-6 space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-gray-300 mb-1.5">رابط تحميل الأندرويد (APK)</label>
+                    <input id="inputAndroidUrl" type="url" placeholder="https://drive.google.com/..." dir="ltr"
+                        class="w-full bg-cinema-bg border border-white/15 focus:border-cinema-red rounded-xl px-3.5 py-2.5 text-sm text-white outline-none text-left">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-300 mb-1.5">رابط تحميل التلفاز الذكي (Android TV APK)</label>
+                    <input id="inputTvUrl" type="url" placeholder="https://drive.google.com/..." dir="ltr"
+                        class="w-full bg-cinema-bg border border-white/15 focus:border-cinema-red rounded-xl px-3.5 py-2.5 text-sm text-white outline-none text-left">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-300 mb-1.5">رابط إضافي للآيفون (iOS - اختياري)</label>
+                    <input id="inputIosUrl" type="url" placeholder="https://..." dir="ltr"
+                        class="w-full bg-cinema-bg border border-white/15 focus:border-cinema-red rounded-xl px-3.5 py-2.5 text-sm text-white outline-none text-left">
+                </div>
+                <button type="submit" class="w-full bg-cinema-red hover:bg-cinema-redHover text-white font-extrabold text-sm py-3 rounded-xl">
+                    حفظ الروابط
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== نافذة إدخال رمز المالك (PIN) ==================== -->
+    <div id="pinModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-sm p-4">
+        <div class="bg-cinema-surface border border-white/15 rounded-2xl w-full max-w-sm shadow-2xl animate-modal overflow-hidden">
+            <div class="px-5 py-4 border-b border-white/10 flex items-center justify-between bg-cinema-card">
+                <h2 class="text-base font-extrabold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-lock text-cinema-red"></i>
+                    <span>دخول المالك</span>
+                </h2>
+                <button type="button" data-close="pinModal" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-cinema-red text-white flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <form id="pinForm" class="p-6 space-y-4">
+                <p class="text-xs text-gray-400 text-center">أدخل رمز المرور (PIN) لتفعيل وضع الإدارة.</p>
+                <input id="pinInput" type="password" inputmode="numeric" maxlength="10" required placeholder="••••"
+                    class="w-full bg-cinema-bg border border-white/15 focus:border-cinema-red rounded-xl px-4 py-3 text-center text-2xl tracking-[0.4em] text-white outline-none">
+                <button type="submit" class="w-full bg-cinema-red hover:bg-cinema-redHover text-white font-extrabold text-sm py-3 rounded-xl">
+                    دخول
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== نافذة تغيير رمز المرور ==================== -->
+    <div id="changePinModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-sm p-4">
+        <div class="bg-cinema-surface border border-white/15 rounded-2xl w-full max-w-sm shadow-2xl animate-modal overflow-hidden">
+            <div class="px-5 py-4 border-b border-white/10 flex items-center justify-between bg-cinema-card">
+                <h2 class="text-base font-extrabold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-key text-amber-400"></i>
+                    <span>تغيير رمز المرور</span>
+                </h2>
+                <button type="button" data-close="changePinModal" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-cinema-red text-white flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <form id="changePinForm" class="p-6 space-y-4">
+                <input id="newPinInput" type="password" inputmode="numeric" minlength="4" maxlength="10" required placeholder="الرمز الجديد (4 أرقام على الأقل)"
+                    class="w-full bg-cinema-bg border border-white/15 focus:border-cinema-red rounded-xl px-4 py-3 text-center text-lg tracking-widest text-white outline-none">
+                <button type="submit" class="w-full bg-cinema-red hover:bg-cinema-redHover text-white font-extrabold text-sm py-3 rounded-xl">
+                    حفظ الرمز الجديد
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== نافذة إضافة / تعديل عمل ==================== -->
+    <div id="workModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-sm p-3 sm:p-6 overflow-y-auto">
+        <div class="bg-cinema-surface border border-white/15 rounded-2xl w-full max-w-2xl max-h-[92vh] flex flex-col shadow-2xl animate-modal overflow-hidden">
+            <div class="px-5 py-4 border-b border-white/10 flex items-center justify-between bg-cinema-card shrink-0">
+                <h2 id="workModalTitle" class="text-base sm:text-lg font-extrabold text-white">إضافة عمل جديد</h2>
+                <button type="button" data-close="workModal" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-cinema-red text-white flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <form id="workForm" class="p-5 overflow-y-auto space-y-4 flex-1">
+                <input type="hidden" id="workId">
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-bold text-gray-300 mb-1.5">اسم العمل *</label>
+                        <input id="workTitle" type="text" required placeholder="مثال: اسم الفيلم أو المسلسل"
+                            class="w-full bg-cinema-card border border-white/10 focus:border-cinema-red rounded-xl px-3.5 py-2.5 text-sm text-white outline-none">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-gray-300 mb-1.5">النوع *</label>
+                        <select id="workType" class="w-full bg-cinema-card border border-white/10 focus:border-cinema-red rounded-xl px-3.5 py-2.5 text-sm text-white outline-none">
+                            <option value="movie">فيلم</option>
+                            <option value="series">مسلسل</option>
+                            <option value="cartoon">كرتون / أنمي</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-gray-300 mb-1.5">التصنيف</label>
+                        <input id="workGenre" type="text" placeholder="مثال: أكشن، دراما، مغامرات"
+                            class="w-full bg-cinema-card border border-white/10 focus:border-cinema-red rounded-xl px-3.5 py-2.5 text-sm text-white outline-none">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-gray-300 mb-1.5">السنة</label>
+                        <input id="workYear" type="number" min="1900" max="2035" value="2026"
+                            class="w-full bg-cinema-card border border-white/10 focus:border-cinema-red rounded-xl px-3.5 py-2.5 text-sm text-white outline-none">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-gray-300 mb-1.5">التقييم (من 10)</label>
+                        <input id="workRating" type="number" step="0.1" min="0" max="10" value="8.5"
+                            class="w-full bg-cinema-card border border-white/10 focus:border-cinema-red rounded-xl px-3.5 py-2.5 text-sm text-white outline-none">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-gray-300 mb-1.5">رابط صورة الغلاف (Poster URL)</label>
+                    <input id="workPoster" type="url" placeholder="https://..." dir="ltr"
+                        class="w-full bg-cinema-card border border-white/10 focus:border-cinema-red rounded-xl px-3.5 py-2.5 text-sm text-white outline-none text-left">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-gray-300 mb-1.5">الوصف / القصة</label>
+                    <textarea id="workDesc" rows="2" placeholder="نبذة قصيرة عن العمل..."
+                        class="w-full bg-cinema-card border border-white/10 focus:border-cinema-red rounded-xl px-3.5 py-2.5 text-sm text-white outline-none resize-none"></textarea>
+                </div>
+
+                <!-- رابط الفيلم (للأفلام فقط) -->
+                <div id="movieUrlBox" class="bg-cinema-card border border-white/10 rounded-xl p-4">
+                    <label class="block text-xs font-bold text-cinema-gold mb-1.5">رابط الفيديو (MP4 / WebM / YouTube) *</label>
+                    <input id="workVideoUrl" type="url" placeholder="https://..." dir="ltr"
+                        class="w-full bg-cinema-bg border border-white/10 focus:border-cinema-red rounded-xl px-3.5 py-2.5 text-sm text-white outline-none text-left">
+                </div>
+
+                <!-- قسم الحلقات (للمسلسلات والكرتون) -->
+                <div id="episodesBox" class="hidden bg-cinema-card border border-white/10 rounded-xl p-4 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-cinema-gold">قائمة الحلقات</span>
+                        <button type="button" id="addEpisodeBtn" class="bg-white/10 hover:bg-cinema-red text-white text-xs font-bold px-3 py-1.5 rounded-lg">
+                            <i class="fa-solid fa-plus ml-1"></i>إضافة حلقة
+                        </button>
+                    </div>
+                    <div id="episodesList" class="space-y-2"></div>
+                </div>
+
+                <div class="flex items-center justify-end gap-2 pt-3 border-t border-white/10">
+                    <button type="button" data-close="workModal" class="px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-sm">إلغاء</button>
+                    <button type="submit" class="px-6 py-2.5 rounded-xl bg-cinema-red hover:bg-cinema-redHover text-white font-extrabold text-sm">حفظ العمل</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== نافذة التفاصيل والمشغل السينمائي المدمج ==================== -->
+    <div id="playerModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/92 backdrop-blur-md p-2 sm:p-5 overflow-y-auto">
+        <div class="bg-cinema-surface border border-white/15 rounded-2xl w-full max-w-4xl max-h-[95vh] flex flex-col shadow-2xl animate-modal overflow-hidden">
+            <div class="px-4 sm:px-6 py-3.5 border-b border-white/10 flex items-center justify-between bg-cinema-card shrink-0">
+                <div class="min-w-0">
+                    <h2 id="playerTitle" class="text-sm sm:text-lg font-extrabold text-white truncate"></h2>
+                    <p id="playerMeta" class="text-xs text-gray-400 truncate"></p>
+                </div>
+                <button type="button" id="closePlayerBtn" class="shrink-0 mr-3 flex items-center gap-1.5 bg-white/10 hover:bg-cinema-red text-white font-bold text-xs sm:text-sm px-3.5 py-2 rounded-xl">
+                    <i class="fa-solid fa-xmark"></i>
+                    <span>إغلاق</span>
+                </button>
+            </div>
+
+            <div class="overflow-y-auto p-4 sm:p-6 space-y-5">
+                <div id="videoContainer" class="w-full aspect-video bg-black rounded-xl overflow-hidden border border-white/10 flex items-center justify-center text-gray-400 text-sm"></div>
+
+                <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                    <p id="playerDesc" class="text-xs sm:text-sm text-gray-300 leading-relaxed flex-1"></p>
+                    <div id="playerOwnerActions" class="hidden items-center gap-2 shrink-0">
+                        <button type="button" id="playerEditBtn" class="px-4 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500 text-amber-300 hover:text-black font-bold text-xs">
+                            <i class="fa-solid fa-pen ml-1"></i>تعديل
+                        </button>
+                        <button type="button" id="playerDeleteBtn" class="px-4 py-2 rounded-xl bg-red-500/20 hover:bg-red-600 text-red-400 hover:text-white font-bold text-xs">
+                            <i class="fa-solid fa-trash ml-1"></i>حذف
+                        </button>
+                    </div>
+                </div>
+
+                <div id="playerEpisodesSection" class="hidden pt-4 border-t border-white/10">
+                    <h3 class="text-sm font-extrabold text-white mb-3 flex items-center gap-2">
+                        <i class="fa-solid fa-list-ol text-cinema-red"></i>
+                        <span>الحلقات</span>
+                    </h3>
+                    <div id="playerEpisodesGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== حاوية الإشعارات (Toast) ==================== -->
+    <div id="toastBox" class="fixed bottom-5 left-5 z-[70] flex flex-col gap-2 max-w-xs pointer-events-none"></div>
+
+    <!-- ==================== البرمجة والمنطق (JavaScript) ==================== -->
+    <script>
+        (function () {
+            'use strict';
+
+            const STORAGE_KEY = 'cinemai_library_v4';
+            const PIN_KEY = 'cinemai_owner_pin_v4';
+            const LINKS_KEY = 'cinemai_download_links_v4';
+            const DEFAULT_PIN = '2323';
+
+            let library = [];
+            let ownerPin = DEFAULT_PIN;
+            let downloadLinks = { androidUrl: '', tvUrl: '', iosUrl: '' };
+            let isOwnerMode = false;
+            let currentCategory = 'all';
+            let currentGenre = 'all';
+            let currentQuery = '';
+            let activeWorkId = null;
+
+            let logoTaps = 0;
+            let logoTimer = null;
+
+            // --- تفعيل ملف manifest ديناميكي لـ PWA ---
+            function setupPWAManifest() {
+                try {
+                    const iconSvg = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%230b0d14'/%3E%3Cg transform='translate(28,22) scale(1.36)'%3E%3Ccircle cx='32' cy='27' r='11' fill='%23fde68a'/%3E%3Ccircle cx='50' cy='20' r='13' fill='%23fef3c7'/%3E%3Ccircle cx='68' cy='26' r='11' fill='%23fcd34d'/%3E%3Cpath d='M20 38 H80 L71 88 H29 Z' fill='%23e50914'/%3E%3Cpath d='M33 38 H42 L39 88 H34 Z' fill='%23fef3c7'/%3E%3Cpath d='M58 38 H67 L63 88 H58 Z' fill='%23fef3c7'/%3E%3Cpath d='M44 55 L60 63 L44 71 Z' fill='%23ffffff'/%3E%3C/g%3E%3C/svg%3E";
+                    const manifest = {
+                        name: 'سينماي | Cinemai',
+                        short_name: 'سينماي',
+                        description: 'تطبيق سينماي للأفلام والمسلسلات والكرتون للتلفاز والجوال',
+                        start_url: '.',
+                        display: 'standalone',
+                        background_color: '#0b0d14',
+                        theme_color: '#0b0d14',
+                        dir: 'rtl',
+                        lang: 'ar',
+                        icons: [
+                            { src: iconSvg, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
+                            { src: iconSvg, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
+                        ]
+                    };
+                    const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+                    const link = document.createElement('link');
+                    link.rel = 'manifest';
+                    link.href = URL.createObjectURL(blob);
+                    document.head.appendChild(link);
+                } catch (err) {
+                    // تجاهل الخطأ في البيئات المقيدة
+                }
+            }
+
+            // --- تخزين محلي آمن ---
+            function safeGet(key, fallback) {
+                try {
+                    const val = localStorage.getItem(key);
+                    return val !== null ? val : fallback;
+                } catch (err) {
+                    return fallback;
+                }
+            }
+
+            function safeSet(key, value) {
+                try {
+                    localStorage.setItem(key, value);
+                } catch (err) {
+                    showToast('تنبيه: تعذر الحفظ في المتصفح', 'error');
+                }
+            }
+
+            function loadData() {
+                try {
+                    const parsed = JSON.parse(safeGet(STORAGE_KEY, '[]'));
+                    library = Array.isArray(parsed) ? parsed : [];
+                } catch (err) {
+                    library = [];
+                }
+                try {
+                    const parsedLinks = JSON.parse(safeGet(LINKS_KEY, '{}'));
+                    downloadLinks = {
+                        androidUrl: parsedLinks.androidUrl || '',
+                        tvUrl: parsedLinks.tvUrl || '',
+                        iosUrl: parsedLinks.iosUrl || ''
+                    };
+                } catch (err) {
+                    downloadLinks = { androidUrl: '', tvUrl: '', iosUrl: '' };
+                }
+                ownerPin = safeGet(PIN_KEY, DEFAULT_PIN) || DEFAULT_PIN;
+            }
+
+            function saveData() {
+                safeSet(STORAGE_KEY, JSON.stringify(library));
+                safeSet(PIN_KEY, ownerPin);
+                safeSet(LINKS_KEY, JSON.stringify(downloadLinks));
+            }
+
+            // --- أدوات مساعدة ---
+            function esc(str) {
+                return String(str === null || str === undefined ? '' : str)
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#39;');
+            }
+
+            function typeLabel(type) {
+                if (type === 'series') return 'مسلسل';
+                if (type === 'cartoon') return 'كرتون';
+                return 'فيلم';
+            }
+
+            function placeholderImg(title) {
+                return 'https://placehold.co/400x600/191e2e/ffffff?text=' + encodeURIComponent(title || 'Cinemai');
+            }
+
+            function getYouTubeId(url) {
+                if (!url) return null;
+                const match = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+                return match ? match[1] : null;
+            }
+
+            function showToast(msg, type) {
+                const box = document.getElementById('toastBox');
+                if (!box) return;
+                const el = document.createElement('div');
+                const border = type === 'error' ? 'border-red-500 bg-red-950/95 text-red-100'
+                    : type === 'info' ? 'border-sky-400 bg-slate-900/95 text-sky-100'
+                    : 'border-cinema-red bg-cinema-card/95 text-white';
+                el.className = 'px-4 py-3 rounded-xl border-r-4 shadow-2xl text-xs sm:text-sm font-bold transition-all duration-300 ' + border;
+                el.textContent = msg;
+                box.appendChild(el);
+                setTimeout(() => {
+                    el.style.opacity = '0';
+                    setTimeout(() => el.remove(), 300);
+                }, 2800);
+            }
+
+            function openModal(id) {
+                const m = document.getElementById(id);
+                if (!m) return;
+                m.classList.remove('hidden');
+                m.classList.add('flex');
+            }
+
+            function closeModal(id) {
+                const m = document.getElementById(id);
+                if (!m) return;
+                m.classList.add('hidden');
+                m.classList.remove('flex');
+            }
+
+            // --- تحديث أزرار روابط التحميل ---
+            function refreshDownloadModalLinks() {
+                const androidA = document.getElementById('androidDownloadLink');
+                const androidStatus = document.getElementById('androidLinkStatus');
+                const tvA = document.getElementById('tvDownloadLink');
+                const tvStatus = document.getElementById('tvLinkStatus');
+                const iosA = document.getElementById('iosDownloadLink');
+                const iosStatus = document.getElementById('iosLinkStatus');
+
+                if (downloadLinks.androidUrl) {
+                    androidA.href = downloadLinks.androidUrl;
+                    androidStatus.textContent = 'رابط مباشر جاهز للتحميل';
+                    androidStatus.className = 'text-[11px] text-emerald-400 font-bold';
+                } else {
+                    androidA.href = '#';
+                    androidStatus.textContent = 'سيتم إضافة رابط التحميل قريباً';
+                    androidStatus.className = 'text-[11px] text-gray-400';
+                }
+
+                if (downloadLinks.tvUrl) {
+                    tvA.href = downloadLinks.tvUrl;
+                    tvStatus.textContent = 'رابط مباشر مخصص للتلفاز الذكي';
+                    tvStatus.className = 'text-[11px] text-cinema-red font-bold';
+                } else {
+                    tvA.href = '#';
+                    tvStatus.textContent = 'سيتم إضافة رابط التلفاز قريباً';
+                    tvStatus.className = 'text-[11px] text-gray-400';
+                }
+
+                if (downloadLinks.iosUrl) {
+                    iosA.href = downloadLinks.iosUrl;
+                    iosA.classList.remove('hidden');
+                    iosStatus.textContent = 'رابط مباشر متاح + خطوات الإضافة للشاشة';
+                    iosStatus.className = 'text-[11px] text-sky-400 font-bold';
+                } else {
+                    iosA.href = '#';
+                    iosA.classList.add('hidden');
+                    iosStatus.textContent = 'يعمل بملء الشاشة بدون متصفح';
+                    iosStatus.className = 'text-[11px] text-gray-400';
+                }
+            }
+
+            // --- تحديث خيارات التصنيف ---
+            function refreshGenres() {
+                const sel = document.getElementById('genreFilter');
+                if (!sel) return;
+                const genres = Array.from(new Set(library.map(i => (i.genre || '').trim()).filter(Boolean))).sort();
+                sel.innerHTML = '<option value="all">كل التصنيفات</option>' +
+                    genres.map(g => `<option value="${esc(g)}">${esc(g)}</option>`).join('');
+                if (genres.includes(currentGenre)) {
+                    sel.value = currentGenre;
+                } else {
+                    currentGenre = 'all';
+                    sel.value = 'all';
+                }
+            }
+
+            // --- عرض الشبكة ---
+            function renderGrid() {
+                const grid = document.getElementById('mediaGrid');
+                const empty = document.getElementById('emptyState');
+                const emptySub = document.getElementById('emptySubtext');
+                const emptyAddBtn = document.getElementById('emptyAddBtn');
+                const countBadge = document.getElementById('countBadge');
+                const heading = document.getElementById('sectionHeading');
+
+                const titles = {
+                    all: 'جميع الأعمال',
+                    movie: 'الأفلام',
+                    series: 'المسلسلات',
+                    cartoon: 'الكرتون والأنمي'
+                };
+                if (heading) {
+                    heading.innerHTML = `<span class="w-1.5 h-6 bg-cinema-red rounded-full"></span><span>${titles[currentCategory] || 'جميع الأعمال'}</span>`;
+                }
+
+                const filtered = library.filter(item => {
+                    if (currentCategory !== 'all' && item.type !== currentCategory) return false;
+                    if (currentGenre !== 'all' && (item.genre || '').trim() !== currentGenre) return false;
+                    if (currentQuery) {
+                        const hay = `${item.title || ''} ${item.genre || ''} ${item.description || ''}`.toLowerCase();
+                        if (!hay.includes(currentQuery)) return false;
+                    }
+                    return true;
+                });
+
+                if (countBadge) countBadge.textContent = `${filtered.length} عمل`;
+
+                if (filtered.length === 0) {
+                    grid.innerHTML = '';
+                    empty.classList.remove('hidden');
+                    if (library.length === 0) {
+                        emptySub.textContent = isOwnerMode
+                            ? 'أنت الآن في وضع المالك. يمكنك إضافة الأفلام والمسلسلات والكرتون وتحديد روابط تحميل الـ APK من الأعلى.'
+                            : 'المكتبة فارغة حالياً. عد قريباً لمشاهدة أحدث الأفلام والمسلسلات والكرتون بجودة عالية.';
+                        emptyAddBtn.classList.toggle('hidden', !isOwnerMode);
+                    } else {
+                        emptySub.textContent = 'لا توجد نتائج تطابق البحث أو التصفية الحالية.';
+                        emptyAddBtn.classList.add('hidden');
+                    }
+                    return;
+                }
+
+                empty.classList.add('hidden');
+                grid.innerHTML = filtered.map(item => {
+                    const poster = item.poster || placeholderImg(item.title);
+                    const epBadge = (item.type !== 'movie' && Array.isArray(item.episodes) && item.episodes.length)
+                        ? `<span class="px-2 py-0.5 rounded-md bg-black/75 text-gray-200 text-[10px] font-bold">${item.episodes.length} ح</span>`
+                        : '';
+                    return `
+                        <button type="button" data-open-id="${esc(item.id)}" class="media-card text-right bg-cinema-surface border border-white/10 rounded-2xl overflow-hidden flex flex-col cursor-pointer p-0">
+                            <div class="relative aspect-[2/3] w-full overflow-hidden bg-cinema-card">
+                                <img src="${esc(poster)}" alt="${esc(item.title)}" onerror="this.src='${placeholderImg(item.title)}'" class="w-full h-full object-cover">
+                                <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-transparent to-black/30"></div>
+                                <span class="absolute top-2 right-2 px-2 py-0.5 rounded-lg bg-black/75 text-cinema-gold text-[11px] font-bold">
+                                    <i class="fa-solid fa-star text-[10px] ml-0.5"></i>${Number(item.rating || 0).toFixed(1)}
+                                </span>
+                                <div class="absolute bottom-2 right-2 flex items-center gap-1">
+                                    <span class="px-2 py-0.5 rounded-md bg-cinema-red text-white text-[10px] font-bold">${typeLabel(item.type)}</span>
+                                    ${epBadge}
+                                </div>
+                            </div>
+                            <div class="p-3 w-full">
+                                <div class="text-xs sm:text-sm font-bold text-white truncate">${esc(item.title)}</div>
+                                <div class="flex items-center justify-between text-[11px] text-gray-400 mt-1">
+                                    <span class="truncate">${esc(item.genre || '')}</span>
+                                    <span>${esc(item.year || '')}</span>
+                                </div>
+                            </div>
+                        </button>
+                    `;
+                }).join('');
+            }
+
+            // --- وضع المالك ---
+            function requestPin() {
+                if (isOwnerMode) return;
+                const inp = document.getElementById('pinInput');
+                inp.value = '';
+                openModal('pinModal');
+                setTimeout(() => inp.focus(), 80);
+            }
+
+            function setOwnerMode(enabled) {
+                isOwnerMode = enabled;
+                document.getElementById('ownerBar').classList.toggle('hidden', !enabled);
+                renderGrid();
+            }
+
+            // --- إدارة الحلقات في النموذج ---
+            function addEpisodeRow(num, title, url) {
+                const list = document.getElementById('episodesList');
+                const epNum = num || (list.children.length + 1);
+                const row = document.createElement('div');
+                row.className = 'ep-row grid grid-cols-12 gap-2 items-center bg-cinema-bg p-2 rounded-xl border border-white/10';
+                row.innerHTML = `
+                    <input type="number" class="ep-num col-span-2 bg-cinema-surface border border-white/10 rounded-lg px-2 py-2 text-xs text-white text-center outline-none" value="${epNum}" min="1" placeholder="#">
+                    <input type="text" class="ep-title col-span-4 bg-cinema-surface border border-white/10 rounded-lg px-2 py-2 text-xs text-white outline-none" value="${esc(title || '')}" placeholder="عنوان الحلقة">
+                    <input type="url" class="ep-url col-span-5 bg-cinema-surface border border-white/10 rounded-lg px-2 py-2 text-xs text-white outline-none text-left" dir="ltr" value="${esc(url || '')}" placeholder="رابط الفيديو">
+                    <button type="button" class="remove-ep-btn col-span-1 h-8 rounded-lg bg-red-500/20 hover:bg-red-600 text-red-400 hover:text-white flex items-center justify-center">
+                        <i class="fa-solid fa-trash text-xs"></i>
+                    </button>
+                `;
+                row.querySelector('.remove-ep-btn').addEventListener('click', () => row.remove());
+                list.appendChild(row);
+            }
+
+            function updateFormTypeVisibility() {
+                const type = document.getElementById('workType').value;
+                const movieBox = document.getElementById('movieUrlBox');
+                const epBox = document.getElementById('episodesBox');
+                if (type === 'movie') {
+                    movieBox.classList.remove('hidden');
+                    epBox.classList.add('hidden');
+                } else {
+                    movieBox.classList.add('hidden');
+                    epBox.classList.remove('hidden');
+                    if (document.getElementById('episodesList').children.length === 0) {
+                        addEpisodeRow(1, 'الحلقة الأولى', '');
+                    }
+                }
+            }
+
+            function openWorkForm(editId) {
+                document.getElementById('workForm').reset();
+                document.getElementById('episodesList').innerHTML = '';
+                document.getElementById('workId').value = '';
+
+                if (editId) {
+                    const item = library.find(i => i.id === editId);
+                    if (!item) return;
+                    document.getElementById('workModalTitle').textContent = 'تعديل العمل';
+                    document.getElementById('workId').value = item.id;
+                    document.getElementById('workTitle').value = item.title || '';
+                    document.getElementById('workType').value = item.type || 'movie';
+                    document.getElementById('workGenre').value = item.genre || '';
+                    document.getElementById('workYear').value = item.year || 2026;
+                    document.getElementById('workRating').value = item.rating || 8.5;
+                    document.getElementById('workPoster').value = item.poster || '';
+                    document.getElementById('workDesc').value = item.description || '';
+                    document.getElementById('workVideoUrl').value = item.videoUrl || '';
+                    if (Array.isArray(item.episodes)) {
+                        item.episodes.forEach(ep => addEpisodeRow(ep.number, ep.title, ep.url));
+                    }
+                } else {
+                    document.getElementById('workModalTitle').textContent = 'إضافة عمل جديد';
+                    document.getElementById('workYear').value = new Date().getFullYear();
+                    document.getElementById('workRating').value = 8.5;
+                }
+
+                updateFormTypeVisibility();
+                openModal('workModal');
+            }
+
+            // --- المشغل السينمائي المدمج ---
+            function renderVideoPlayer(url) {
+                const container = document.getElementById('videoContainer');
+                if (!url) {
+                    container.innerHTML = '<span>لا يوجد رابط فيديو متاح.</span>';
+                    return;
+                }
+                const ytId = getYouTubeId(url);
+                if (ytId) {
+                    container.innerHTML = `<iframe class="w-full h-full" src="https://www.youtube.com/embed/${ytId}?autoplay=1&rel=0" frameborder="0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
+                } else {
+                    container.innerHTML = `<video class="w-full h-full bg-black" controls autoplay playsinline src="${esc(url)}">متصفحك لا يدعم تشغيل هذا الفيديو.</video>`;
+                }
+            }
+
+            function openPlayerModal(workId) {
+                const item = library.find(i => i.id === workId);
+                if (!item) return;
+                activeWorkId = item.id;
+
+                document.getElementById('playerTitle').textContent = item.title || '';
+                document.getElementById('playerMeta').textContent = `${typeLabel(item.type)} • ${item.genre || 'عام'} • ${item.year || ''} • ⭐ ${Number(item.rating || 0).toFixed(1)}`;
+                document.getElementById('playerDesc').textContent = item.description || 'لا يوجد وصف مضاف.';
+
+                const ownerActions = document.getElementById('playerOwnerActions');
+                ownerActions.classList.toggle('hidden', !isOwnerMode);
+                ownerActions.classList.toggle('flex', isOwnerMode);
+
+                const epSection = document.getElementById('playerEpisodesSection');
+                const epGrid = document.getElementById('playerEpisodesGrid');
+
+                if (item.type !== 'movie' && Array.isArray(item.episodes) && item.episodes.length > 0) {
+                    epSection.classList.remove('hidden');
+                    epGrid.innerHTML = item.episodes.map((ep, idx) => `
+                        <button type="button" data-ep-idx="${idx}" class="ep-play-btn flex items-center gap-2.5 p-3 rounded-xl border text-right transition-colors ${idx === 0 ? 'bg-cinema-red/20 border-cinema-red text-white' : 'bg-cinema-card border-white/10 text-gray-200 hover:bg-white/10'}">
+                            <span class="w-7 h-7 rounded-lg ${idx === 0 ? 'bg-cinema-red' : 'bg-white/10'} text-white text-xs font-extrabold flex items-center justify-center shrink-0">${ep.number}</span>
+                            <span class="text-xs font-bold truncate">${esc(ep.title || 'الحلقة ' + ep.number)}</span>
+                        </button>
+                    `).join('');
+
+                    epGrid.querySelectorAll('.ep-play-btn').forEach(btn => {
+                        btn.addEventListener('click', () => {
+                            const idx = Number(btn.dataset.epIdx);
+                            const ep = item.episodes[idx];
+                            if (!ep) return;
+                            renderVideoPlayer(ep.url);
+                            epGrid.querySelectorAll('.ep-play-btn').forEach((b, i) => {
+                                b.className = 'ep-play-btn flex items-center gap-2.5 p-3 rounded-xl border text-right transition-colors ' +
+                                    (i === idx ? 'bg-cinema-red/20 border-cinema-red text-white' : 'bg-cinema-card border-white/10 text-gray-200 hover:bg-white/10');
+                                const badge = b.querySelector('span');
+                                if (badge) badge.className = 'w-7 h-7 rounded-lg ' + (i === idx ? 'bg-cinema-red' : 'bg-white/10') + ' text-white text-xs font-extrabold flex items-center justify-center shrink-0';
+                            });
+                        });
+                    });
+
+                    renderVideoPlayer(item.episodes[0].url);
+                } else {
+                    epSection.classList.add('hidden');
+                    renderVideoPlayer(item.videoUrl);
+                }
+
+                openModal('playerModal');
+            }
+
+            function closePlayer() {
+                document.getElementById('videoContainer').innerHTML = '';
+                activeWorkId = null;
+                closeModal('playerModal');
+            }
+
+            // --- ربط جميع الأحداث والأزرار ---
+            document.addEventListener('DOMContentLoaded', () => {
+                setupPWAManifest();
+                loadData();
+                refreshGenres();
+                refreshDownloadModalLinks();
+                renderGrid();
+
+                // 5 ضغطات على شعار سينماي لفتح وضع المالك
+                document.getElementById('logoBtn').addEventListener('click', () => {
+                    logoTaps++;
+                    clearTimeout(logoTimer);
+                    if (logoTaps >= 5) {
+                        logoTaps = 0;
+                        requestPin();
+                        return;
+                    }
+                    logoTimer = setTimeout(() => { logoTaps = 0; }, 1300);
+                });
+
+                // أيقونة القفل في التذييل
+                document.getElementById('footerLockBtn').addEventListener('click', requestPin);
+
+                // فتح نافذة تحميل التطبيق
+                document.getElementById('openDownloadBtn').addEventListener('click', () => {
+                    refreshDownloadModalLinks();
+                    openModal('downloadModal');
+                });
+
+                // منع فتح رابط فارغ مع رسالة توضيحية
+                document.getElementById('androidDownloadLink').addEventListener('click', (e) => {
+                    if (!downloadLinks.androidUrl) {
+                        e.preventDefault();
+                        showToast('لم يتم إضافة رابط الأندرويد بعد', 'info');
+                    }
+                });
+                document.getElementById('tvDownloadLink').addEventListener('click', (e) => {
+                    if (!downloadLinks.tvUrl) {
+                        e.preventDefault();
+                        showToast('لم يتم إضافة رابط التلفاز الذكي بعد', 'info');
+                    }
+                });
+
+                // إدارة روابط التحميل (وضع المالك)
+                document.getElementById('manageLinksBtn').addEventListener('click', () => {
+                    document.getElementById('inputAndroidUrl').value = downloadLinks.androidUrl || '';
+                    document.getElementById('inputTvUrl').value = downloadLinks.tvUrl || '';
+                    document.getElementById('inputIosUrl').value = downloadLinks.iosUrl || '';
+                    openModal('linksModal');
+                });
+                document.getElementById('linksForm').addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    downloadLinks.androidUrl = document.getElementById('inputAndroidUrl').value.trim();
+                    downloadLinks.tvUrl = document.getElementById('inputTvUrl').value.trim();
+                    downloadLinks.iosUrl = document.getElementById('inputIosUrl').value.trim();
+                    saveData();
+                    refreshDownloadModalLinks();
+                    closeModal('linksModal');
+                    showToast('تم حفظ روابط تحميل التطبيق بنجاح');
+                });
+
+                // أزرار الإغلاق العامة للنوافذ
+                document.querySelectorAll('[data-close]').forEach(btn => {
+                    btn.addEventListener('click', () => closeModal(btn.dataset.close));
+                });
+
+                // التحقق من رمز المالك
+                document.getElementById('pinForm').addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    const val = document.getElementById('pinInput').value.trim();
+                    if (val === ownerPin) {
+                        closeModal('pinModal');
+                        setOwnerMode(true);
+                        showToast('تم تفعيل وضع المالك بنجاح');
+                    } else {
+                        showToast('رمز المرور غير صحيح', 'error');
+                        document.getElementById('pinInput').value = '';
+                    }
+                });
+
+                // تغيير الرمز
+                document.getElementById('changePinBtn').addEventListener('click', () => {
+                    document.getElementById('newPinInput').value = '';
+                    openModal('changePinModal');
+                });
+                document.getElementById('changePinForm').addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    const nextPin = document.getElementById('newPinInput').value.trim();
+                    if (nextPin.length < 4) {
+                        showToast('الرمز يجب أن يكون 4 أرقام على الأقل', 'error');
+                        return;
+                    }
+                    ownerPin = nextPin;
+                    saveData();
+                    closeModal('changePinModal');
+                    showToast('تم تحديث رمز المرور بنجاح');
+                });
+
+                // خروج من وضع المالك
+                document.getElementById('exitOwnerBtn').addEventListener('click', () => {
+                    setOwnerMode(false);
+                    showToast('تم العودة إلى وضع المستخدم', 'info');
+                });
+
+                // أزرار الأقسام
+                document.querySelectorAll('.cat-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        currentCategory = btn.dataset.cat;
+                        document.querySelectorAll('.cat-btn').forEach(b => {
+                            const active = b.dataset.cat === currentCategory;
+                            if (b.closest('#desktopNav')) {
+                                b.className = active
+                                    ? 'cat-btn px-4 py-2 rounded-xl text-sm font-bold bg-cinema-red text-white transition-colors'
+                                    : 'cat-btn px-4 py-2 rounded-xl text-sm font-semibold text-gray-300 hover:bg-white/10 hover:text-white transition-colors';
+                            } else {
+                                b.className = active
+                                    ? 'cat-btn shrink-0 px-4 py-1.5 rounded-full text-xs font-bold bg-cinema-red text-white'
+                                    : 'cat-btn shrink-0 px-4 py-1.5 rounded-full text-xs font-semibold bg-cinema-card text-gray-300';
+                            }
+                        });
+                        renderGrid();
+                    });
+                });
+
+                // البحث الفوري
+                const searchInput = document.getElementById('searchInput');
+                const clearSearchBtn = document.getElementById('clearSearchBtn');
+                searchInput.addEventListener('input', () => {
+                    currentQuery = searchInput.value.trim().toLowerCase();
+                    clearSearchBtn.classList.toggle('hidden', !currentQuery);
+                    renderGrid();
+                });
+                clearSearchBtn.addEventListener('click', () => {
+                    searchInput.value = '';
+                    currentQuery = '';
+                    clearSearchBtn.classList.add('hidden');
+                    renderGrid();
+                });
+
+                // تصفية حسب التصنيف
+                document.getElementById('genreFilter').addEventListener('change', (e) => {
+                    currentGenre = e.target.value;
+                    renderGrid();
+                });
+
+                // أزرار إضافة عمل
+                document.getElementById('addWorkBtn').addEventListener('click', () => openWorkForm(null));
+                document.getElementById('emptyAddBtn').addEventListener('click', () => openWorkForm(null));
+                document.getElementById('workType').addEventListener('change', updateFormTypeVisibility);
+                document.getElementById('addEpisodeBtn').addEventListener('click', () => addEpisodeRow());
+
+                // حفظ عمل جديد / معدل
+                document.getElementById('workForm').addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    const id = document.getElementById('workId').value;
+                    const type = document.getElementById('workType').value;
+                    const title = document.getElementById('workTitle').value.trim();
+                    const videoUrl = document.getElementById('workVideoUrl').value.trim();
+
+                    let episodes = [];
+                    if (type !== 'movie') {
+                        document.querySelectorAll('#episodesList .ep-row').forEach(row => {
+                            const num = Number(row.querySelector('.ep-num').value) || 1;
+                            const epTitle = row.querySelector('.ep-title').value.trim() || `الحلقة ${num}`;
+                            const epUrl = row.querySelector('.ep-url').value.trim();
+                            if (epUrl) episodes.push({ number: num, title: epTitle, url: epUrl });
+                        });
+                        episodes.sort((a, b) => a.number - b.number);
+                        if (episodes.length === 0) {
+                            showToast('أضف رابط حلقة واحدة على الأقل', 'error');
+                            return;
+                        }
+                    } else if (!videoUrl) {
+                        showToast('يرجى إدخال رابط الفيديو للفيلم', 'error');
+                        return;
+                    }
+
+                    const payload = {
+                        id: id || 'w-' + Date.now(),
+                        title,
+                        type,
+                        genre: document.getElementById('workGenre').value.trim() || 'عام',
+                        year: Number(document.getElementById('workYear').value) || 2026,
+                        rating: Number(document.getElementById('workRating').value) || 0,
+                        poster: document.getElementById('workPoster').value.trim(),
+                        description: document.getElementById('workDesc').value.trim(),
+                        videoUrl: type === 'movie' ? videoUrl : '',
+                        episodes: type === 'movie' ? [] : episodes
+                    };
+
+                    if (id) {
+                        const idx = library.findIndex(i => i.id === id);
+                        if (idx > -1) library[idx] = payload;
+                        showToast('تم تعديل العمل بنجاح');
+                    } else {
+                        library.unshift(payload);
+                        showToast('تمت إضافة العمل بنجاح');
+                    }
+
+                    saveData();
+                    refreshGenres();
+                    renderGrid();
+                    closeModal('workModal');
+                });
+
+                // فتح بطاقة عمل
+                document.getElementById('mediaGrid').addEventListener('click', (e) => {
+                    const card = e.target.closest('[data-open-id]');
+                    if (!card) return;
+                    openPlayerModal(card.dataset.openId);
+                });
+
+                // أزرار المشغل
+                document.getElementById('closePlayerBtn').addEventListener('click', closePlayer);
+                document.getElementById('playerEditBtn').addEventListener('click', () => {
+                    const id = activeWorkId;
+                    closePlayer();
+                    if (id) openWorkForm(id);
+                });
+                document.getElementById('playerDeleteBtn').addEventListener('click', () => {
+                    if (!isOwnerMode || !activeWorkId) return;
+                    library = library.filter(i => i.id !== activeWorkId);
+                    saveData();
+                    closePlayer();
+                    refreshGenres();
+                    renderGrid();
+                    showToast('تم حذف العمل', 'info');
+                });
+
+                // تصدير JSON (المكتبة + روابط التحميل)
+                document.getElementById('exportBtn').addEventListener('click', () => {
+                    const backup = { version: 4, library, downloadLinks };
+                    const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `cinemai-backup-${new Date().toISOString().slice(0, 10)}.json`;
+                    document.body.appendChild(a);
+                    a.click();
+                    a.remove();
+                    URL.revokeObjectURL(url);
+                    showToast('تم تصدير النسخة الاحتياطية');
+                });
+
+                // استيراد JSON
+                document.getElementById('importInput').addEventListener('change', (e) => {
+                    const file = e.target.files[0];
+                    if (!file) return;
+                    const reader = new FileReader();
+                    reader.onload = (ev) => {
+                        try {
+                            const data = JSON.parse(ev.target.result);
+                            const arr = Array.isArray(data) ? data : (Array.isArray(data.library) ? data.library : null);
+                            if (!arr) {
+                                showToast('صيغة الملف غير صالحة', 'error');
+                                return;
+                            }
+                            library = arr;
+                            if (data.downloadLinks && typeof data.downloadLinks === 'object') {
+                                downloadLinks = {
+                                    androidUrl: data.downloadLinks.androidUrl || '',
+                                    tvUrl: data.downloadLinks.tvUrl || '',
+                                    iosUrl: data.downloadLinks.iosUrl || ''
+                                };
+                            }
+                            saveData();
+                            refreshGenres();
+                            refreshDownloadModalLinks();
+                            renderGrid();
+                            showToast('تم استيراد المكتبة وروابط التحميل بنجاح');
+                        } catch (err) {
+                            showToast('تعذر قراءة ملف JSON', 'error');
+                        }
+                    };
+                    reader.readAsText(file);
+                    e.target.value = '';
+                });
+            });
+        })();
+    </script>
+</body>
+</html>
